@@ -1,0 +1,61 @@
+{
+  "name": "Approval Workflow",
+  "icon": "approval",
+  "color": "#4CAF50",
+  "description": "Multi-step approval workflow with notifications. Requires a collection with 'status' field.",
+  "status": "inactive",
+  "trigger": "event",
+  "accountability": "all",
+  "options": {
+    "type": "action",
+    "scope": ["items.update"],
+    "collections": ["YOUR_COLLECTION_NAME"]
+  },
+  "_comment": "Replace YOUR_COLLECTION_NAME with your actual collection. Requires status field with values: pending, approved, rejected",
+  "operations": [
+    {
+      "name": "Check Status Change",
+      "key": "check_status",
+      "type": "condition",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "filter": {
+          "_and": [
+            {
+              "$trigger": {
+                "payload": {
+                  "status": {
+                    "_in": ["approved", "rejected"]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Log Approval",
+      "key": "log_approval",
+      "type": "log",
+      "position_x": 37,
+      "position_y": 1,
+      "options": {
+        "message": "Item {{$trigger.key}} status changed to {{$trigger.payload.status}}"
+      }
+    },
+    {
+      "name": "Send Notification",
+      "key": "notify",
+      "type": "notification",
+      "position_x": 55,
+      "position_y": 1,
+      "options": {
+        "recipient": "{{$accountability.user}}",
+        "subject": "Approval Status Updated",
+        "message": "The item has been {{$trigger.payload.status}}"
+      }
+    }
+  ]
+}

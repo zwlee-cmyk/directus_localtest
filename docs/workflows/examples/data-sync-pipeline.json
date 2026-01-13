@@ -1,0 +1,46 @@
+{
+  "name": "Data Sync Pipeline",
+  "icon": "sync",
+  "color": "#FF9800",
+  "description": "Fetches data from an external API and logs the results. Customize to sync to your collections.",
+  "status": "inactive",
+  "trigger": "schedule",
+  "accountability": "all",
+  "options": {
+    "cron": "0 * * * *"
+  },
+  "_comment": "This example uses httpbin.org for testing. Replace with your actual API endpoint.",
+  "operations": [
+    {
+      "name": "Fetch External Data",
+      "key": "fetch_data",
+      "type": "request",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "method": "GET",
+        "url": "https://httpbin.org/json"
+      }
+    },
+    {
+      "name": "Transform Data",
+      "key": "transform",
+      "type": "exec",
+      "position_x": 37,
+      "position_y": 1,
+      "options": {
+        "code": "module.exports = async function(data) {\n  const response = data.fetch_data;\n  \n  // Transform the fetched data\n  const transformed = {\n    fetched_at: new Date().toISOString(),\n    source: 'httpbin.org',\n    data: response.data\n  };\n  \n  return transformed;\n}"
+      }
+    },
+    {
+      "name": "Log Results",
+      "key": "log_results",
+      "type": "log",
+      "position_x": 55,
+      "position_y": 1,
+      "options": {
+        "message": "Sync completed: {{$last}}"
+      }
+    }
+  ]
+}

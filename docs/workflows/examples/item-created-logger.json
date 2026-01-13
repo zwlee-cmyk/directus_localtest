@@ -1,0 +1,27 @@
+{
+  "name": "Item Created Logger",
+  "icon": "note_add",
+  "color": "#2ECDA7",
+  "description": "Logs information whenever an item is created in any collection",
+  "status": "active",
+  "trigger": "event",
+  "accountability": "all",
+  "options": {
+    "type": "action",
+    "scope": ["items.create"],
+    "collections": []
+  },
+  "_comment": "This is an example flow configuration. Import via API or recreate manually in the Directus Admin UI.",
+  "operations": [
+    {
+      "name": "Log Creation Event",
+      "key": "log_creation",
+      "type": "log",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "message": "Item created in collection '{{$trigger.collection}}' with key '{{$trigger.key}}'. Payload: {{$trigger.payload}}"
+      }
+    }
+  ]
+}

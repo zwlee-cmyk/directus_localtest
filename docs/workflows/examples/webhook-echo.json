@@ -1,0 +1,33 @@
+{
+  "name": "Webhook Echo",
+  "icon": "webhook",
+  "color": "#6644FF",
+  "description": "Echoes back any data sent to this webhook endpoint",
+  "status": "active",
+  "trigger": "webhook",
+  "accountability": "all",
+  "options": {
+    "method": "POST",
+    "async": false
+  },
+  "_comment": "After creating this flow, use the generated UUID to call: POST http://localhost:8055/flows/trigger/{uuid}",
+  "operations": [
+    {
+      "name": "Echo Response",
+      "key": "echo_response",
+      "type": "transform",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "json": {
+          "status": "received",
+          "timestamp": "{{$now}}",
+          "method": "{{$trigger.method}}",
+          "headers": "{{$trigger.headers}}",
+          "query": "{{$trigger.query}}",
+          "body": "{{$trigger.body}}"
+        }
+      }
+    }
+  ]
+}

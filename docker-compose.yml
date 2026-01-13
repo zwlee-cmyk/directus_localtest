@@ -1,0 +1,112 @@
+version: "3.9"
+
+services:
+  # PostgreSQL Database
+  database:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: directus-db
+    restart: unless-stopped
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${DB_USER:-directus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-directus}
+      POSTGRES_DB: ${DB_DATABASE:-directus}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-directus} -d ${DB_DATABASE:-directus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - directus-network
+
+  # Redis Cache (useful for workflows and caching)
+  cache:
+    image: redis:7-alpine
+    container_name: directus-cache
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - directus-network
+
+  # Directus Application
+  directus:
+    image: directus/directus:11.3.2
+    container_name: directus-app
+    restart: unless-stopped
+    ports:
+      - "${DIRECTUS_PORT:-8055}:8055"
+    volumes:
+      - ./uploads:/directus/uploads
+      - ./extensions:/directus/extensions
+      - ./snapshots:/directus/snapshots
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      # General
+      KEY: ${KEY:-255d861b-5ea1-5996-9aa3-922530ec40b1}
+      SECRET: ${SECRET:-6116487b-cda1-52c2-b5b5-c8022c45e263}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+      # Database
+      DB_CLIENT: pg
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-directus}
+      DB_USER: ${DB_USER:-directus}
+      DB_PASSWORD: ${DB_PASSWORD:-directus}
+
+      # Cache
+      CACHE_ENABLED: "true"
+      CACHE_AUTO_PURGE: "true"
+      CACHE_STORE: redis
+      REDIS: redis://cache:6379
+
+      # Security
+      CORS_ENABLED: "true"
+      CORS_ORIGIN: "true"
+
+      # Admin Account
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+
+      # Flows/Workflows Configuration
+      FLOWS_EXEC_ALLOWED_MODULES: ${FLOWS_EXEC_ALLOWED_MODULES:-array-join,lodash,moment,axios,node-fetch}
+      FLOWS_ENV_ALLOW_LIST: ${FLOWS_ENV_ALLOW_LIST:-}
+
+      # Rate Limiting (disabled for local dev)
+      RATE_LIMITER_ENABLED: "false"
+
+      # File Storage
+      STORAGE_LOCATIONS: local
+      STORAGE_LOCAL_DRIVER: local
+      STORAGE_LOCAL_ROOT: ./uploads
+
+      # Public URL (for webhooks)
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8055}
+
+      # Telemetry (disabled for local)
+      TELEMETRY: "false"
+
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8055/server/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - directus-network
+
+volumes:
+  db-data:
+
+networks:
+  directus-network:
+    driver: bridge

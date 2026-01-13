@@ -1,0 +1,29 @@
+# Environment files (keep example, ignore actual)
+.env
+
+# Uploads directory (local file storage)
+uploads/*
+!uploads/.gitkeep
+
+# Database data (handled by Docker volume)
+db-data/
+
+# Node modules (if using extensions)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Test file
+tesst
